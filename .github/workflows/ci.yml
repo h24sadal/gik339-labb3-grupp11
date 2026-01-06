@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  open-tests:
+    # kör bara i studentrepo (prefixa efter din faktiska prefix-strategi)
+    if: ${{ startsWith(github.repository, 'gik339/gik339-labb3-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+      - run: npm run test:open
+
+  hidden:
+    # ta bort if-raden om du även vill köra hidden i templaten
+    # if: startsWith(github.repository, 'gik339/gik339-labb3-')
+    uses: gik339/lab3-hidden-tests/.github/workflows/run-hidden-tests.yml@main
+    secrets:
+      HIDDEN_TESTS_TOKEN: ${{ secrets.HIDDEN_TESTS_TOKEN }}
